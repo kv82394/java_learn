@@ -1,0 +1,30 @@
+if i change the scone of paymentservice to prototype then predestoty is not running why?
+
+That's how prototype scope works. Spring creates a prototype bean and then stops tracking it, so it never calls @PreDestroy on it.
+
+Singleton (the default):
+
+Spring creates one instance and keeps a reference to it inside the container.
+When the app shuts down, Spring goes through the beans it holds and calls @PreDestroy on each.
+
+Prototype:
+
+Spring creates a new instance each time one is requested and runs @PostConstruct on it.
+It then hands the object to whoever asked for it and keeps no reference.
+At shutdown, Spring has no list of those objects, so there's nothing to call @PreDestroy on.
+
+The Spring docs describe prototype beans this way: Spring manages the start of the bean's life, and the code that asked for it is responsible for the rest, including any cleanup.
+
+You'll see this in your output:
+
+Payment method is ready to be injected.   ← @PostConstruct still runs
+Payment Done
+order created
+                                          ← no @PreDestroy line
+
+Two more things to know:
+
+DisposableBean.destroy() and @Bean(destroyMethod = ...) aren't called for prototype beans either.
+In your app, PaymentService is injected only once, into Module1Application, so you still get just one instance. To see the "new instance per request" behaviour, inject it in two places, or call context.getBean(PaymentService.class) twice and compare the objects with ==.
+
+If a prototype bean has cleanup work (closing a file or a connection), call the cleanup method yourself once you're done with the object. Or reconsider whether it really needs to be prototype; most beans are fine as singletons.
