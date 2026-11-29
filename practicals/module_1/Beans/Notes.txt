@@ -1,4 +1,4 @@
-if i change the scone of paymentservice to prototype then predestoty is not running why?
+Q-> If I change the scope of paymentService to prototype, then @PreDestroy is not running. Why?
 
 That's how prototype scope works. Spring creates a prototype bean and then stops tracking it, so it never calls @PreDestroy on it.
 
